@@ -1,6 +1,9 @@
 package cli
 
-commandsMap := map[string]func([]string) {
-	"add": add,
-	"list": list,
+func (a *App) handleAdd(args []string) {
+	a.manager.Add(args[0], args[1])
+}
+
+func (a *App) handleList(args []string) {
+	a.manager.List()
 }
