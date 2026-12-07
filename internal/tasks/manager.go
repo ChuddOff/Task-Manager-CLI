@@ -1,7 +1,6 @@
 package tasks
 
 import (
-	"fmt"
 	"time"
 )
 
@@ -9,7 +8,12 @@ type Manager struct {
 	tasks []Task
 }
 
-func (m *Manager) Add(title, description string) {
+func (m *Manager) Add(title, description string) (bool, string) {
+	for _, v := range m.tasks {
+		if v.title == title {
+			return false, "Назвагие уже есть"
+		}
+	}
 	m.tasks = append(m.tasks, Task{
 		title:       title,
 		description: description,
@@ -18,11 +22,20 @@ func (m *Manager) Add(title, description string) {
 		updatedAt:   time.Now(),
 		completed:   false,
 	})
-	fmt.Println("Задача успешно созщдана")
+	return true, ""
 }
 
-func (m *Manager) List() {
+type taskList struct {
+	i int64
+	title string
+	description string
+	priority int64
+	deadline time.Time
+}
+func (m *Manager) List() (bool, []taskList) {
+	tasks := []taskList{}
 	for i, v := range m.tasks {
-		fmt.Printf("%d: %s, %s, %d, %s\n", i+1, v.title, v.description, v.priority, v.createdAt.Format("02.01.2006 15:04:05"))
+		tasks = append(tasks, taskList{int64(i+1), v.title, v.description, v.priority, v.deadline})
 	}
+	return true, tasks
 }

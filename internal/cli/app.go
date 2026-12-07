@@ -12,6 +12,12 @@ type App struct {
     manager *tasks.Manager
 }
 
+func NewApp(manager *tasks.Manager) *App {
+	return &App{
+		manager: manager,
+	}
+}
+
 func splitFirstWord(str string) (string, []string) {
 	wordsArr := strings.Fields(str)
 
@@ -26,15 +32,20 @@ func splitFirstWord(str string) (string, []string) {
 
 func (a *App) Start() {
 	scanner := bufio.NewScanner(os.Stdin)
+	commands := a.commands()
+
 	for scanner.Scan() {
 		if len(strings.Fields(scanner.Text())) == 0 {
 			continue
 		}
 		command, details := splitFirstWord(scanner.Text())
 
-		commands := a.commands()
-
-		commands[command](details)
+		if handler, ok := commands[command]; ok {
+			handler(details)
+		} else {
+			fmt.Println("Неизвестная команда")
+		}
+		
 	}
 
 	if err := scanner.Err(); err != nil {
